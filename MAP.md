@@ -2,6 +2,8 @@
 
 Free Photoshop CEP panel (Windows, PS 23+) that shows Drive folders (added by shared link) and local folders, one tab each. Read only, no sign-in. Version 1.3.0.
 
+- Git: private repo `github.com/yuukiii1/DriveShop`, branch `main`; `js/client.json` and `dist/` stay local.
+
 ## Run, build, test
 - Install: `install.ps1` (no admin), restart Photoshop, Window > Extensions (legacy) > DriveShop. Needs `js/client.json` (README).
 - Test: `node --test` (23 tests). No build step.
