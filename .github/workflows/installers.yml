@@ -1,0 +1,76 @@
+# Makes DROPIT-Setup.exe and DROPIT-macOS.pkg. Start it by hand: Actions > Build installers > Run workflow.
+
+name: Build installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WRITE_CLIENT: >-
+    const key = (process.env.DRIVE_API_KEY || "").trim();
+    if (!key) { console.error("::error::The repository secret DRIVE_API_KEY is missing."); process.exit(1); }
+    require("fs").writeFileSync("com.dropit.cep/js/client.json", JSON.stringify({ api_key: key }));
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Add the Drive API key
+        shell: bash
+        env:
+          DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
+        run: node -e "$WRITE_CLIENT"
+      - name: Test the panel and build the installer
+        shell: powershell
+        run: .\build.ps1
+      - name: Test the installer
+        shell: powershell
+        run: .\test\installer.test.ps1
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/DROPIT-Setup.exe
+          archive: false
+          if-no-files-found: error
+
+  macos:
+    needs: windows 
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Add the Drive API key
+        env:
+          DRIVE_API_KEY: ${{ secrets.DRIVE_API_KEY }}
+        run: node -e "$WRITE_CLIENT"
+      - name: Build the package
+        run: |
+          mkdir -p dist/kit
+          cp -R com.dropit.cep installer/build-pkg.sh installer/manifest.illustrator.xml installer/pkg-background.png dist/kit/
+          bash dist/kit/build-pkg.sh
+      - name: Test the package
+        run: |
+          pkgutil --expand-full dist/kit/DROPIT-macOS.pkg dist/expanded
+          ext="Payload/Library/Application Support/Adobe/CEP/extensions"
+          diff -r com.dropit.cep "dist/expanded/photoshop.pkg/$ext/com.dropit.cep"
+          diff -r -x manifest.xml com.dropit.cep "dist/expanded/illustrator.pkg/$ext/com.dropit.ai"
+          diff installer/manifest.illustrator.xml "dist/expanded/illustrator.pkg/$ext/com.dropit.ai/CSXS/manifest.xml"
+          for choice in photoshop illustrator; do
+            test -x "dist/expanded/$choice.pkg/Scripts/postinstall"
+            bash -n "dist/expanded/$choice.pkg/Scripts/postinstall"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/kit/DROPIT-macOS.pkg
+          archive: false
+          if-no-files-found: error

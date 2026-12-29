@@ -45,5 +45,6 @@ Google can refuse downloads for a time when there are many. Try again later.
 - API key: in Google Cloud, create an API key that is restricted to **Google Drive API**. Do not add a website restriction. Put it in `com.dropit.cep/js/client.json` (see `client.example.json`). The installer contains the key, so anyone can read it and use the quota.
 - Test: `node --test`. UI without Photoshop: `python -m http.server 8765 --directory com.dropit.cep`.
 - Release: `build.ps1` makes `dist/DROPIT-Setup.exe` (check it with `test/installer.test.ps1` in `powershell.exe`). Then set the same number in `site/version.json` and publish `site/`. Installed panels then show the update notice.
-- Mac: `build-mac.ps1` makes `dist/DROPIT-macOS-build-kit.zip`. On a Mac, `bash build-pkg.sh` makes `DROPIT-macOS.pkg` (steps in `BUILD-ON-MAC.txt`). The kit contains the key. Photoshop on Apple Silicon needs Rosetta.
+- Both installers on GitHub: add the API key once as the repository secret `DRIVE_API_KEY` (Settings > Secrets and variables > Actions). Then **Actions > Build installers > Run workflow** makes `DROPIT-Setup.exe` and `DROPIT-macOS.pkg`; download them from the finished run. Both contain the key.
+- Mac without GitHub: `build-mac.ps1` makes `dist/DROPIT-macOS-build-kit.zip`. On a Mac, `bash build-pkg.sh` makes `DROPIT-macOS.pkg` (steps in `BUILD-ON-MAC.txt`). The kit contains the key. Photoshop on Apple Silicon needs Rosetta.
 - CEP is off by default in Photoshop from December 2027.
