@@ -1,6 +1,7 @@
 #!/bin/bash
-# Builds DROPIT-macOS.pkg with Photoshop and Illustrator choices. Run on a Mac: bash build-pkg.sh
-set -e
+# Builds DROPIT-macOS.pkg with Photoshop and Illustrator choices: bash build-pkg.sh
+# On a Mac it uses Apple's pkgbuild and productbuild. On Linux it needs xar, cpio and mkbom (bomutils).
+set -eo pipefail
 export COPYFILE_DISABLE=1 # no "._" files in the package
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -12,12 +13,45 @@ VERSION="$(sed -n 's/.*ExtensionBundleVersion="\([0-9.]*\)".*/\1/p' "$HERE/com.d
 [ -n "$VERSION" ] || { echo "No version in the manifest."; exit 1; }
 [ -f "$HERE/com.dropit.cep/js/client.json" ] || { echo "com.dropit.cep/js/client.json is missing."; exit 1; }
 
+if ! command -v pkgbuild >/dev/null; then
+    for tool in xar cpio mkbom; do
+        command -v "$tool" >/dev/null || { echo "$tool is missing."; exit 1; }
+    done
+    # archive <folder> <file>: the compressed cpio format inside a .pkg, owned by root:admin
+    archive() { (cd "$1" && find . | sort | cpio -o --quiet --format odc --renumber-inodes --owner +0:+80) | gzip -9n > "$2"; }
+fi
+
+# make_component <choice>: the same result as pkgbuild, as an open folder that make_product packs
+make_component() {
+    local choice="$1" root="$WORK/root_$1" flat="$WORK/flat/$1.pkg"
+    mkdir -p "$flat"
+    archive "$root" "$flat/Payload"
+    archive "$WORK/scripts_$choice" "$flat/Scripts"
+    mkbom -u 0 -g 80 "$root" "$flat/Bom"
+    cat > "$flat/PackageInfo" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<pkg-info format-version="2" identifier="com.dropit.$choice" version="$VERSION" install-location="/$EXT" auth="root" overwrite-permissions="false" relocatable="false">
+    <payload numberOfFiles="$(find "$root" | wc -l)" installKBytes="$(du -sk "$root" | cut -f1)"/>
+    <scripts><postinstall file="./postinstall"/></scripts>
+</pkg-info>
+XML
+}
+
+# make_product: the same result as productbuild
+make_product() {
+    cp -R "$WORK/resources" "$WORK/flat/Resources"
+    # "#" says that the component is inside this file
+    sed 's|>\([a-z]*\.pkg\)</pkg-ref>|>#\1</pkg-ref>|' "$WORK/distribution.xml" > "$WORK/flat/Distribution"
+    rm -f "$OUT"
+    (cd "$WORK/flat" && xar --compression none -cf "$OUT" Distribution Resources photoshop.pkg illustrator.pkg)
+}
+
 # component <choice> <panel folder> <application shown in the Rosetta note, or empty>
 component() {
     local choice="$1" name="$2" rosetta="$3"
-    mkdir -p "$WORK/root_$choice/$EXT" "$WORK/scripts_$choice"
-    cp -R "$HERE/com.dropit.cep" "$WORK/root_$choice/$EXT/$name"
-    [ "$choice" = "illustrator" ] && cp "$HERE/manifest.illustrator.xml" "$WORK/root_$choice/$EXT/$name/CSXS/manifest.xml"
+    mkdir -p "$WORK/root_$choice" "$WORK/scripts_$choice"
+    cp -R "$HERE/com.dropit.cep" "$WORK/root_$choice/$name"
+    [ "$choice" = "illustrator" ] && cp "$HERE/manifest.illustrator.xml" "$WORK/root_$choice/$name/CSXS/manifest.xml"
     # a zip made on Windows carries no Mac permissions
     find "$WORK/root_$choice" -type d -exec chmod 755 {} +
     find "$WORK/root_$choice" -type f -exec chmod 644 {} +
@@ -43,8 +77,12 @@ POST
     echo "exit 0" >> "$WORK/scripts_$choice/postinstall"
     chmod 755 "$WORK/scripts_$choice/postinstall"
 
-    pkgbuild --root "$WORK/root_$choice" --scripts "$WORK/scripts_$choice" \
-        --identifier "com.dropit.$choice" --version "$VERSION" --install-location "/" "$WORK/$choice.pkg"
+    if command -v pkgbuild >/dev/null; then
+        pkgbuild --root "$WORK/root_$choice" --scripts "$WORK/scripts_$choice" \
+            --identifier "com.dropit.$choice" --version "$VERSION" --install-location "/$EXT" "$WORK/$choice.pkg"
+    else
+        make_component "$choice"
+    fi
 }
 
 # Photoshop loads this kind of panel only under Rosetta on Apple Silicon. Illustrator loads it natively.
@@ -75,7 +113,7 @@ cat > "$WORK/distribution.xml" <<XML
     <background-darkAqua file="background.png" alignment="bottomleft" scaling="proportional"/>
     <welcome file="welcome.txt"/>
     <conclusion file="conclusion.txt"/>
-    <options customize="always" require-scripts="false"/>
+    <options customize="always" require-scripts="false" hostArchitectures="arm64,x86_64"/>
     <choices-outline>
         <line choice="photoshop"/>
         <line choice="illustrator"/>
@@ -91,6 +129,10 @@ cat > "$WORK/distribution.xml" <<XML
 </installer-gui-script>
 XML
 
-productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT"
+if command -v productbuild >/dev/null; then
+    productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" --package-path "$WORK" "$OUT"
+else
+    make_product
+fi
 echo ""
 echo "SUCCESS! Built: $OUT"

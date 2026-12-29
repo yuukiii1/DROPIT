@@ -30,8 +30,8 @@ Drive v3 with `X-Goog-Api-Key`: files.list, files.get, alt=media (old links: `X-
 - `build.ps1`: needs client.json with api_key, runs tests, zips the panel and compiles `installer/Installer.cs` with csc into `dist/DROPIT-Setup.exe` (gitignored).
 - `installer/Installer.cs`: `Theme` (colours, `Ui`, `Pill`), `ShadowLayer`, `CompletionDialog` (copied from LAPSE!T), `InstallerForm` (helpers `Line`, `Check`, `PillButton`, `DeleteDir`, `Tell`, `Blocked` (nothing selected or app open), `Chosen`; `Unpack(root,name,payload,manifest)` stages then swaps; `Install(root,payload,aiManifest,ps,ai)`; `Uninstall(root,ps,ai)`; `RunInstall` sets PlayerDebugMode 11-13; `RunUninstall` keeps settings). `app.manifest` (asInvoker), `app.ico`, `pkg-background.png` (both made by make-icons).
 - `installer/manifest.illustrator.xml`: the Illustrator manifest (ids `com.dropit.ai`, ILST 25.3+); a test keeps its version equal to the main one.
-- `installer/build-pkg.sh` (`component(choice,name,rosettaApp)`: package root, postinstall with PlayerDebugMode and Rosetta note; then productbuild with Photoshop/Illustrator choices), `installer/BUILD-ON-MAC.txt` (steps for the Mac owner). `build-mac.ps1`: tests, zips panel + these files into `dist/DROPIT-macOS-build-kit.zip`. `.gitattributes`: LF for `*.sh`.
-- `.github/workflows/installers.yml`: started by hand; writes client.json from the secret `DRIVE_API_KEY`. Job `windows`: `build.ps1` + `installer.test.ps1`, then job `macos`: `build-pkg.sh` + compares the expanded package with the source. Uploads the .exe and the .pkg as artifacts.
+- `installer/build-pkg.sh` (`component(choice,name,rosettaApp)`: package root, postinstall with PlayerDebugMode and Rosetta note; then productbuild with Photoshop/Illustrator choices; without Apple's tools `make_component(choice)` and `make_product` do the same with xar, cpio and mkbom), `installer/BUILD-ON-MAC.txt` (steps for the Mac owner). `build-mac.ps1`: tests, zips panel + these files into `dist/DROPIT-macOS-build-kit.zip`. `.gitattributes`: LF for `*.sh`.
+- `.github/workflows/installers.yml`: started by hand; writes client.json from the secret `DRIVE_API_KEY`. Job `windows`: `build.ps1` + `installer.test.ps1`, then job `macos` on Ubuntu 26.04 (no Mac runner): installs xar and bomutils (fixed commit), `build-pkg.sh`, `test/pkg.test.sh`. Uploads the .exe and the .pkg as artifacts.
 - `install.ps1`: developer install: PlayerDebugMode 11-13, removes `com.driveshop.cep`, copies the panel to `%APPDATA%\Adobe\CEP\extensions\com.dropit.cep`, warns without client.json.
 
 - `visuals/`: `brand/` (favicon.svg, mark.svg, mark-256.png, `make-icons.ps1` with `New-Mark(size)`: draws the panel icons and app.ico), `icons/` (4 panel icons), `screenshots/` (11 shots; first-screen, settings, installer show DROP!T, the rest still show the old mark).
@@ -101,6 +101,7 @@ Drive v3 with `X-Goog-Api-Key`: files.list, files.get, alt=media (old links: `X-
 
 ## test
 - `installer.test.ps1`: runs the built exe's Install and Uninstall in a temp folder; `-Shot` saves a picture of the window (`Invoke-Step`, `Assert`).
+- `pkg.test.sh <file.pkg>`: Linux; unpacks the package and compares files, owners and the Bom (`bom` reads it) with the source.
 - `local.test.js`: path limits, PSD preview (helper setup).
 - `core.test.js`: util (links, versions), store, theme contrast (helper tmp).
 - `google.test.js`: drive against a local server (fakeServer, json).
