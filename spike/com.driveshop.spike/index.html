@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>DriveShop Drag Test</title>
+<style>
+    body { margin: 0; padding: 12px; background: #323232; color: #f0f0f0; font: 12px "Segoe UI", sans-serif; }
+    .tile { display: inline-block; margin: 0 8px 8px 0; padding: 24px 32px; border: 2px solid #8c8c8c; border-radius: 6px; cursor: grab; }
+    pre { white-space: pre-wrap; font-size: 11px; }
+</style>
+<p><button id="make">1. Make test files</button></p>
+<div class="tile" draggable="true" data-file="test.png">PNG</div>
+<div class="tile" draggable="true" data-file="test.psd">PSD</div>
+<p>2. Drag each tile onto an open document. 3. Close all documents and drag again. 4. Start a drag and press Escape. 5. Drag a file from Explorer onto this panel.</p>
+<pre id="out"></pre>
+<script>
+    // CEP's low-level call; no CSInterface needed for this test.
+    const fs = require("fs");
+    const path = require("path");
+    const dir = path.join(process.env.APPDATA, "DriveShop", "spike");
+    const logFile = path.join(dir, "spike.log");
+    const host = (code) => new Promise((done) => window.__adobe_cep__.evalScript(code, done));
+    fs.mkdirSync(dir, { recursive: true });
+
+    function log(text) {
+        const line = new Date().toISOString().slice(11, 19) + " " + text;
+        fs.appendFileSync(logFile, line + "\n");
+        document.getElementById("out").textContent = line + "\n" + document.getElementById("out").textContent;
+    }
+
+    document.getElementById("make").onclick = async () => {
+        log("make: " + await host("makeTestFiles(" + JSON.stringify(dir.replace(/\\/g, "/")) + ")"));
+    };
+
+    for (const tile of document.querySelectorAll(".tile")) {
+        tile.addEventListener("dragstart", (e) => {
+            const file = path.join(dir, tile.dataset.file);
+            e.dataTransfer.setData("com.adobe.cep.dnd.file.0", file);
+            e.dataTransfer.effectAllowed = "copy";
+            log("dragstart " + tile.dataset.file + " exists=" + fs.existsSync(file));
+        });
+        tile.addEventListener("dragend", (e) => {
+            log("dragend dropEffect=" + e.dataTransfer.dropEffect + " screen=" + e.screenX + "," + e.screenY +
+                " panel=" + window.screenX + "," + window.screenY + " " + innerWidth + "x" + innerHeight);
+            setTimeout(async () => log(await host("describeDoc()")), 1500);
+        });
+    }
+
+    document.addEventListener("dragover", (e) => e.preventDefault());
+    document.addEventListener("drop", (e) => {
+        e.preventDefault();
+        for (const file of e.dataTransfer.files) log("panel drop name=" + file.name + " path=" + (file.path || "NONE"));
+    });
+    log("panel loaded");
+</script>

@@ -1,0 +1,4 @@
+com.driveshop.cep/js/client.json
+.playwright-mcp/
+*.log
+dist/

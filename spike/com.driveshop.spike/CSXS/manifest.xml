@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ExtensionManifest Version="5.0" ExtensionBundleId="com.driveshop.spike" ExtensionBundleVersion="0.0.1" ExtensionBundleName="DriveShop Drag Test">
+    <ExtensionList>
+        <Extension Id="com.driveshop.spike.panel" Version="0.0.1"/>
+    </ExtensionList>
+    <ExecutionEnvironment>
+        <HostList>
+            <Host Name="PHXS" Version="[23.0,99.9]"/>
+            <Host Name="PHSP" Version="[23.0,99.9]"/>
+        </HostList>
+        <LocaleList><Locale Code="All"/></LocaleList>
+        <RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="9.0"/></RequiredRuntimeList>
+    </ExecutionEnvironment>
+    <DispatchInfoList>
+        <Extension Id="com.driveshop.spike.panel">
+            <DispatchInfo>
+                <Resources>
+                    <MainPath>./index.html</MainPath>
+                    <ScriptPath>./host.jsx</ScriptPath>
+                    <CEFCommandLine>
+                        <Parameter>--enable-nodejs</Parameter>
+                        <Parameter>--mixed-context</Parameter>
+                    </CEFCommandLine>
+                </Resources>
+                <Lifecycle><AutoVisible>true</AutoVisible></Lifecycle>
+                <UI>
+                    <Type>Panel</Type>
+                    <Menu>DriveShop Drag Test</Menu>
+                    <Geometry>
+                        <Size><Width>320</Width><Height>360</Height></Size>
+                    </Geometry>
+                </UI>
+            </DispatchInfo>
+        </Extension>
+    </DispatchInfoList>
+</ExtensionManifest>

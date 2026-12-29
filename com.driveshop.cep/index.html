@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: blob: data:; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DriveShop</title>
+    <link rel="stylesheet" href="css/panel.css">
+</head>
+<body>
+    <div class="places" id="places" hidden>
+        <svg class="mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1h6a7 7 0 0 1 0 14H2v-2h6A5 5 0 0 0 8 3H2z"/><path d="M2 5h6v6H2z"/></svg>
+        <div class="placescroll" id="placeList" role="group" aria-label="Folders"></div>
+    </div>
+
+    <div id="update" class="bar notice" hidden>
+        <span id="updateText"></span><span class="spacer"></span>
+        <button id="updateGet" class="btn">Get update</button>
+        <button id="updateClose" class="icon" aria-label="Dismiss" title="Dismiss">×</button>
+    </div>
+
+    <main id="start" class="screen center" hidden>
+        <div class="brand"><svg class="mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1h6a7 7 0 0 1 0 14H2v-2h6A5 5 0 0 0 8 3H2z"/><path d="M2 5h6v6H2z"/></svg><span>DriveShop</span></div>
+        <h1>Your folders, beside your canvas.</h1>
+        <button id="startAdd" class="btn primary bigadd" aria-label="Add folder" title="Add folder"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
+        <p class="muted">Add a folder to start.</p>
+        <button id="startSettings" class="btn">Settings</button>
+    </main>
+
+    <main id="browser" class="screen" hidden>
+        <header class="bar">
+            <button id="up" class="icon" aria-label="Go up" title="Go up (Backspace)">‹</button>
+            <nav class="crumbs" id="crumbs" aria-label="Folder path"></nav>
+            <button id="addFolder" class="icon" aria-label="Add folder" title="Add folder"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8.5 12.5h-7v-9h4l1.5 2h7.5V8M12 9.5v5M9.5 12h5"/></svg></button>
+            <button id="refresh" class="icon" aria-label="Refresh" title="Refresh">⟳</button>
+            <button id="settingsBtn" class="icon" aria-label="Settings" title="Settings">⚙</button>
+        </header>
+        <div class="bar find">
+            <input id="find" class="field" type="text" placeholder="Search this folder" aria-label="Search this folder" spellcheck="false" autocomplete="off">
+            <button id="findClear" class="icon" aria-label="Clear search" title="Clear search" hidden>×</button>
+        </div>
+        <div class="bar">
+            <div class="tabs" id="views">
+                <button data-view="files" aria-pressed="true">Files</button>
+                <button data-view="favs" aria-pressed="false">Favourites</button>
+            </div>
+            <span class="spacer"></span>
+            <label class="sr" for="sortKey">Sort by</label>
+            <select id="sortKey">
+                <option value="name">Name</option>
+                <option value="modified">Modified</option>
+                <option value="size">Size</option>
+                <option value="type">Type</option>
+            </select>
+            <button id="sortDir" class="icon">↑</button>
+        </div>
+        <div class="scroll" id="scroller">
+            <div id="grid" class="grid" role="grid" aria-label="Files" aria-multiselectable="true"></div>
+            <p id="empty" class="muted empty" hidden></p>
+        </div>
+        <footer class="bar actions">
+            <span id="placeHint" class="muted">Shift+click to select pictures</span>
+            <span class="spacer"></span>
+            <button id="placeBtn" class="btn primary" disabled>Place</button>
+        </footer>
+    </main>
+
+    <dialog id="settings" aria-labelledby="settingsTitle">
+        <h2 id="settingsTitle">Settings</h2>
+        <label for="theme">Theme</label>
+        <select id="theme">
+            <option value="auto">Match Photoshop</option>
+            <option value="light">Light</option>
+            <option value="slate">Slate</option>
+            <option value="dark">Dark</option>
+        </select>
+        <h3>Opened files</h3>
+        <p class="muted">Drive files that DriveShop opened as new documents.</p>
+        <div class="line"><span id="openedInfo" class="muted"></span><button id="openedDelete" class="btn">Delete opened files</button></div>
+        <h3>Version</h3>
+        <div class="line"><span id="version" class="muted"></span><button id="versionGet" class="btn" hidden>Get update</button></div>
+        <form method="dialog" class="line end"><button class="btn">Close</button></form>
+    </dialog>
+
+    <dialog id="add" aria-labelledby="addTitle">
+        <div class="dhead">
+            <button id="addBack" class="icon" aria-label="Back" title="Back" hidden>‹</button>
+            <h2 id="addTitle">Add folder</h2>
+            <button id="addClose" class="icon" aria-label="Close" title="Close">×</button>
+        </div>
+        <div id="addKinds">
+            <button id="addDrive" class="choice">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 19V5h6l2 3h10v11zM10 15.5h4M10.5 13H10a2.5 2.5 0 0 0 0 5h.5M13.5 13h.5a2.5 2.5 0 0 1 0 5h-.5"/></svg>
+                <span><b>Drive folder</b><span class="muted">Paste a shared link</span></span>
+            </button>
+            <button id="addLocal" class="choice">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4"/></svg>
+                <span><b>Local folder</b><span class="muted">Choose a folder on this PC</span></span>
+            </button>
+        </div>
+        <form id="linkForm" novalidate hidden>
+            <ol class="steps">
+                <li>In Google Drive, right-click the folder and open Share.</li>
+                <li>Under General access, choose "Anyone with the link".</li>
+                <li>Click Copy link, then paste it below.</li>
+            </ol>
+            <label for="link">Folder link</label>
+            <input id="link" class="field" type="text" spellcheck="false" autocomplete="off" placeholder="https://drive.google.com/drive/folders/…" aria-describedby="linkNote">
+            <p id="linkNote" class="fieldnote"></p>
+            <div class="line end"><button id="linkAdd" class="btn primary" disabled>Add</button></div>
+        </form>
+    </dialog>
+
+    <dialog id="confirm" aria-labelledby="confirmText">
+        <p id="confirmText"></p>
+        <form method="dialog" class="line end">
+            <button class="btn" value="no" autofocus>Cancel</button>
+            <button class="btn primary" value="yes" id="confirmYes">OK</button>
+        </form>
+    </dialog>
+
+    <div id="toast" class="toast" hidden>
+        <span id="toastText"></span>
+        <button id="toastAction" class="btn" hidden></button>
+        <button id="toastClose" class="icon" aria-label="Dismiss">×</button>
+    </div>
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <script src="js/CSInterface-6.1.0.js"></script>
+    <script src="js/util.js"></script>
+    <script src="js/mock.js"></script>
+    <script src="js/panel.js"></script>
+</body>
+</html>
