@@ -4,7 +4,7 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 
-const js = (name) => require("../com.driveshop.cep/js/" + name);
+const js = (name) => require("../com.dropit.cep/js/" + name);
 const U = js("util");
 const { createStore } = js("store");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));

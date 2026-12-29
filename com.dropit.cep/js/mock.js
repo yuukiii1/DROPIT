@@ -70,6 +70,7 @@
         latestVersion: async () => location.search.includes("update") ? "1.4.0" : null,
         openSite: () => {},
         openExternal: () => {},
+        appName: "Photoshop",
         hostColour: () => "#535353",
         onThemeChange: () => {},
     };

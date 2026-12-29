@@ -1,0 +1,22 @@
+DROP!T: build the Mac installer (.pkg)
+
+You need a Mac. No Xcode and no Apple account are necessary.
+
+1. Double-click the zip file to open it.
+2. Open Terminal (press Command + Space, type Terminal, press Return).
+3. Type:  bash   (then a space)
+4. Drag the file build-pkg.sh from the folder into the Terminal window.
+5. Press Return. Wait until you see "SUCCESS!".
+6. Send back the file DROPIT-macOS.pkg from the same folder.
+
+The package is not signed. To open it: right-click the .pkg and choose Open.
+On new macOS versions: System Settings > Privacy & Security > Open Anyway.
+
+Please also test on your Mac, then say what happened:
+- Photoshop (on Apple Silicon: opened with Rosetta) and Illustrator both show
+  Window > Extensions (legacy) > DROP!T.
+- Add a Drive folder link and a local folder.
+- Drag one picture onto a document, and place two with Shift+click and Place.
+- Backspace, Enter, Escape and the arrow keys work inside the panel.
+
+Do not share this folder. com.dropit.cep/js/client.json contains an API key.

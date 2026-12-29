@@ -6,7 +6,7 @@ const path = require("path");
 
 test("backend talks to the host script safely and reports its errors", async () => {
     process.env.APPDATA = fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));
-    const { createBackend } = require("../com.driveshop.cep/js/backend");
+    const { createBackend } = require("../com.dropit.cep/js/backend");
     const calls = [];
     let answer = "doc|12|My \"Poster\".psd";
     const backend = createBackend({ evalScript: (code, done) => { calls.push(code); done(answer); } });
@@ -20,19 +20,19 @@ test("backend talks to the host script safely and reports its errors", async () 
 });
 
 test("host.jsx has every function the panel calls", () => {
-    const jsx = fs.readFileSync(path.join(__dirname, "../com.driveshop.cep/host.jsx"), "utf8");
-    const js = fs.readFileSync(path.join(__dirname, "../com.driveshop.cep/js/backend.js"), "utf8");
+    const jsx = fs.readFileSync(path.join(__dirname, "../com.dropit.cep/host.jsx"), "utf8");
+    const js = fs.readFileSync(path.join(__dirname, "../com.dropit.cep/js/backend.js"), "utf8");
     for (const name of js.match(/"ds[A-Z]\w+"/g)) assert.ok(jsx.includes(`function ${name.slice(1, -1)}(`), name);
 });
 
 test("a local folder is used where it is, and old sign-in tokens go", async () => {
     process.env.APPDATA = fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));
-    fs.mkdirSync(path.join(process.env.APPDATA, "DriveShop"));
-    const token = path.join(process.env.APPDATA, "DriveShop", "token.bin");
+    fs.mkdirSync(path.join(process.env.APPDATA, "DROPIT"));
+    const token = path.join(process.env.APPDATA, "DROPIT", "token.bin");
     fs.writeFileSync(token, "x");
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "ds-folder-"));
     fs.writeFileSync(path.join(root, "a.png"), "mine");
-    const { createBackend } = require("../com.driveshop.cep/js/backend");
+    const { createBackend } = require("../com.dropit.cep/js/backend");
     const backend = createBackend({ evalScript: (code, done) => done("") });
     assert.ok(!fs.existsSync(token));
     backend.store.save({ folders: [{ id: "driveFolderId", name: "d" }, { id: root, name: "f" }] });
@@ -47,26 +47,26 @@ test("a local folder is used where it is, and old sign-in tokens go", async () =
 
 test("discard deletes a temp download and nothing else", () => {
     process.env.APPDATA = fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));
-    const { createBackend } = require("../com.driveshop.cep/js/backend");
+    const { createBackend } = require("../com.dropit.cep/js/backend");
     const backend = createBackend({ evalScript: (code, done) => done("") });
     const make = (prefix) => {
         const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), prefix)), "a.png");
         fs.writeFileSync(file, "x");
         return file;
     };
-    const temp = make("DriveShop-"), other = make("photos-");
+    const temp = make("DROPIT-"), other = make("photos-");
     backend.discard(other);
     assert.ok(fs.existsSync(other));
     backend.discard(temp);
     assert.ok(!fs.existsSync(path.dirname(temp)));
-    const kept = backend.keep(make("DriveShop-"), "driveId");
+    const kept = backend.keep(make("DROPIT-"), "driveId");
     assert.ok(kept.startsWith(process.env.APPDATA) && fs.existsSync(kept));
 });
 
 test("delete opened files keeps the ones Photoshop has open, and needs its answer", async () => {
     process.env.APPDATA = fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));
-    const { createBackend } = require("../com.driveshop.cep/js/backend");
-    const folder = path.join(process.env.APPDATA, "DriveShop", "opened");
+    const { createBackend } = require("../com.dropit.cep/js/backend");
+    const folder = path.join(process.env.APPDATA, "DROPIT", "opened");
     fs.mkdirSync(folder, { recursive: true });
     const busy = path.join(folder, "a.psd"), idle = path.join(folder, "b.png");
     fs.writeFileSync(busy, "12");
@@ -82,8 +82,8 @@ test("delete opened files keeps the ones Photoshop has open, and needs its answe
 });
 
 test("the start sweep removes only old download folders", () => {
-    const { sweepTemp } = require("../com.driveshop.cep/js/backend");
-    const ours = fs.mkdtempSync(path.join(os.tmpdir(), "DriveShop-"));
+    const { sweepTemp } = require("../com.dropit.cep/js/backend");
+    const ours = fs.mkdtempSync(path.join(os.tmpdir(), "DROPIT-"));
     const other = fs.mkdtempSync(path.join(os.tmpdir(), "photos-"));
     sweepTemp();
     assert.ok(fs.existsSync(ours), "a new folder stays");
@@ -95,7 +95,7 @@ test("the start sweep removes only old download folders", () => {
 
 test("latestVersion gives a newer version only, and stays silent on failure", async () => {
     process.env.APPDATA = fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));
-    const { createBackend } = require("../com.driveshop.cep/js/backend");
+    const { createBackend } = require("../com.dropit.cep/js/backend");
     const backend = createBackend({ evalScript: (code, done) => done("") });
     let body = '{"version":"99.0.0"}';
     const server = require("http").createServer((req, res) => res.end(body));
@@ -105,4 +105,43 @@ test("latestVersion gives a newer version only, and stays silent on failure", as
     for (body of [`{"version":"${backend.version}"}`, '{"version":"<b>99</b>"}', "not json"]) assert.strictEqual(await backend.latestVersion(url), null);
     server.close();
     assert.strictEqual(await backend.latestVersion("http://127.0.0.1:1/version.json"), null);
+});
+
+test("settings from the old name move to the new folder", () => {
+    const appData = fs.mkdtempSync(path.join(os.tmpdir(), "appdata-"));
+    fs.mkdirSync(path.join(appData, "DriveShop"));
+    fs.writeFileSync(path.join(appData, "DriveShop", "config.json"), JSON.stringify({ theme: "dark" }));
+    process.env.APPDATA = appData;
+    const { createBackend } = require("../com.dropit.cep/js/backend");
+    assert.strictEqual(createBackend({}).store.config.theme, "dark");
+    assert.ok(!fs.existsSync(path.join(appData, "DriveShop")));
+    fs.rmSync(appData, { recursive: true, force: true });
+});
+
+test("Illustrator keeps its own data and starts with the Photoshop folders", () => {
+    const appData = fs.mkdtempSync(path.join(os.tmpdir(), "appdata-"));
+    fs.mkdirSync(path.join(appData, "DROPIT"));
+    fs.writeFileSync(path.join(appData, "DROPIT", "config.json"), JSON.stringify({ theme: "dark", folders: [] }));
+    process.env.APPDATA = appData;
+    const { createBackend } = require("../com.dropit.cep/js/backend");
+    const backend = createBackend({ getHostEnvironment: () => ({ appId: "ILST" }) });
+    assert.strictEqual(backend.appName, "Illustrator");
+    assert.strictEqual(backend.store.config.theme, "dark");
+    backend.store.save({ theme: "light" });
+    assert.strictEqual(createBackend({}).store.config.theme, "dark");
+    fs.rmSync(appData, { recursive: true, force: true });
+});
+
+test("the Mac keeps its data in Application Support", () => {
+    const { dataRoot } = require("../com.dropit.cep/js/backend");
+    assert.strictEqual(dataRoot("darwin"), path.join(os.homedir(), "Library", "Application Support"));
+});
+
+test("the Illustrator manifest matches the Photoshop one", () => {
+    const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+    const version = (text) => text.match(/(BundleVersion|Version)="\d+\.\d+\.\d+"/g).join();
+    const ai = read("installer/manifest.illustrator.xml");
+    assert.strictEqual(version(ai), version(read("com.dropit.cep/CSXS/manifest.xml")));
+    assert.match(ai, /Name="ILST"/);
+    assert.doesNotMatch(ai, /PHXS|com\.dropit\.cep/);
 });

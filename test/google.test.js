@@ -6,7 +6,7 @@ const path = require("path");
 const http = require("http");
 const crypto = require("crypto");
 
-const { createDrive } = require("../com.driveshop.cep/js/drive");
+const { createDrive } = require("../com.dropit.cep/js/drive");
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), "ds-"));
 const md5 = (b) => crypto.createHash("md5").update(b).digest("hex");
 

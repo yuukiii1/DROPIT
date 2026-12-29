@@ -177,7 +177,7 @@
         } catch (err) {
             linkNote(err.code === "link" ? err.message
                 : err.code === "offline" ? "You are offline. Connect and try again."
-                : err.code === "missing" ? "DriveShop cannot open this folder. Set General access to \"Anyone with the link\", then try again."
+                : err.code === "missing" ? "DROP!T cannot open this folder. Set General access to \"Anyone with the link\", then try again."
                 : err.message || "Something went wrong");
         } finally {
             $("linkAdd").textContent = "Add";
@@ -577,7 +577,7 @@
 
     function openSettings() {
         $("theme").value = config.theme;
-        $("version").textContent = `DriveShop ${api.version}`;
+        $("version").textContent = `DROP!T ${api.version}`;
         $("versionGet").hidden = !latest;
         showOpened();
         $("settings").showModal();
@@ -590,7 +590,7 @@
         const result = await api.deleteOpened();
         showOpened();
         toast(`Deleted ${result.deleted}.`
-            + (result.kept ? ` Kept ${result.kept} open in Photoshop.` : "")
+            + (result.kept ? ` Kept ${result.kept} open in ${api.appName}.` : "")
             + (result.failed ? ` Could not delete ${result.failed}. Try again.` : ""), result.failed ? "error" : "success");
     }
 
@@ -693,9 +693,12 @@
     const glideGrid = smoothWheel($("scroller"));
 
     if (inHost) {
-        // keys that Photoshop would otherwise take while the panel has focus
-        cs.registerKeyEventsInterest(JSON.stringify([8, 13, 27, 32, 35, 36, 37, 38, 39, 40, 70].map((keyCode) => ({ keyCode }))));
+        // keys that the host application would otherwise take while the panel has focus
+        // Backspace, Enter, Escape, Space, End, Home, arrows, F. A Mac uses its own key codes.
+        const keys = navigator.platform.startsWith("Mac") ? [51, 36, 53, 49, 119, 115, 123, 126, 124, 125, 3] : [8, 13, 27, 32, 35, 36, 37, 38, 39, 40, 70];
+        cs.registerKeyEventsInterest(JSON.stringify(keys.map((keyCode) => ({ keyCode }))));
     }
+    document.querySelector('option[value="auto"]').textContent = `Match ${api.appName}`;
     api.onThemeChange(applyTheme);
     applyTheme();
     applySort();

@@ -15,7 +15,7 @@ function createDrive({ apiKey, base = "https://www.googleapis.com", sleep = (ms)
     // Adds the API key for the API only, and backs off on rate limits and server errors.
     async function call(url, options = {}) {
         const api = url.startsWith(base + "/");
-        if (api && !apiKey) throw fail("drive", "This copy of DriveShop has no API key.");
+        if (api && !apiKey) throw fail("drive", "This copy of DROP!T has no API key.");
         const headers = Object.assign(api ? { "X-Goog-Api-Key": apiKey } : {}, options.headers);
         for (let attempt = 0; ; attempt++) {
             const res = await request(url, Object.assign({}, options, { headers }));
@@ -28,7 +28,7 @@ function createDrive({ apiKey, base = "https://www.googleapis.com", sleep = (ms)
 
     function check(res) {
         if (res.status >= 200 && res.status < 300) return res;
-        if (res.status === 404) throw fail("missing", "DriveShop cannot open this. Set General access to \"Anyone with the link\".");
+        if (res.status === 404) throw fail("missing", "DROP!T cannot open this. Set General access to \"Anyone with the link\".");
         if (res.status === 403 || res.status === 429) throw fail("drive", "Google refused the request. It limits downloads at times. Try again later.");
         throw fail("drive", ((parseJson(res).error || {}).message) || `Drive error ${res.status}`);
     }

@@ -1,4 +1,4 @@
-# DriveShop design
+# DROP!T design
 
 Flat, native Photoshop look. Thumbnails give the only rich colour. No gradients or shadows.
 
@@ -9,7 +9,9 @@ Flat, native Photoshop look. Thumbnails give the only rich colour. No gradients 
 - Motion: transform and opacity only, 100 to 220 ms, `cubic-bezier(.22,1,.36,1)`; off under reduced motion. A re-sort does not animate.
 - Motion shows on: screen change, first-screen items, dialog step change, folder slide, thumbnail hover and press, selection tick, button press, backdrop, toast, download bar.
 - No visible scrollbar. The mouse wheel and the arrow keys glide.
-- Brand: the DriveShop mark (a "D" with a square tile sliding in) is one colour, `currentColor`, never blue. Wordmark "DriveShop" 20/24 semibold, first screen and website only. Panel icons `img/icon-{light,dark}[_x2].png`.
+- Brand, shared with LAPSE!T: the name has "!" for "I". The mark is a white "D!" on a blue (`#1473e6`) rounded square, with the "!" of the LAPSE!T "L!". The mark is the one place where blue is not selection or action. The small tab-bar glyph uses `currentColor`. Wordmark "DROP!T" 20/24 semibold. Redraw the icons with `visuals/brand/make-icons.ps1`.
+- The same panel runs in Photoshop and Illustrator. Text names the application that is open.
+- The installer uses the theme, pill buttons and done dialog of the LAPSE!T installer.
 - No sign-in and no upload. Order in the browser: path bar, search row, Files/Favourites and sort, grid, footer (hint and Place).
 - Search filters the open folder while you type; a query change clears the selection. The update notice is a bar under the tabs, not a toast, and not blue.
 - One Add dialog: two large choices (Drive folder, Local folder), then the link steps above the field. Errors sit under the field.

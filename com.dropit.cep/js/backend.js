@@ -1,4 +1,4 @@
-// Node side of the panel: joins Drive, local folders, settings and Photoshop.
+// Node side of the panel: joins Drive, local folders, settings and Photoshop or Illustrator.
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -8,7 +8,7 @@ const { createDrive } = require("./drive");
 const { createStore, readJson } = require("./store");
 const { createLocal } = require("./local");
 
-const TEMP = "DriveShop-"; // start of the name of a download folder
+const TEMP = "DROPIT-"; // start of the name of a download folder
 const SITE = "https://driveshop-panel.vercel.app";
 const { isLocal } = U;
 
@@ -24,8 +24,27 @@ function sweepTemp(now = Date.now()) {
     }
 }
 
+function dataRoot(platform = process.platform) {
+    if (platform === "darwin") return path.join(os.homedir(), "Library", "Application Support");
+    return process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming");
+}
+
 function createBackend(cs) {
-    const dir = path.join(process.env.APPDATA || path.join(os.homedir(), "AppData", "Roaming"), "DriveShop");
+    let illustrator = false;
+    try { illustrator = cs.getHostEnvironment().appId === "ILST"; } catch (err) { /* tests: Photoshop */ }
+    const appName = illustrator ? "Illustrator" : "Photoshop";
+    const appData = dataRoot();
+    const shared = path.join(appData, "DROPIT");
+    // Settings from the old name (DriveShop) move across once. If the move fails, the old folder stays as it is.
+    const old = path.join(appData, "DriveShop");
+    if (!fs.existsSync(shared) && fs.existsSync(old)) { try { fs.renameSync(old, shared); } catch (e) { } }
+    // Each application has its own folder: "Delete opened files" only knows what its own application has open.
+    const dir = illustrator ? path.join(shared, "illustrator") : shared;
+    const first = path.join(dir, "config.json"), photoshops = path.join(shared, "config.json");
+    if (illustrator && !fs.existsSync(first) && fs.existsSync(photoshops)) { // starts with the same folders
+        fs.mkdirSync(dir, { recursive: true });
+        fs.copyFileSync(photoshops, first);
+    }
     const opened = path.join(dir, "opened"); // files that became a document stay here
     const store = createStore(dir);
     fs.rmSync(path.join(dir, "token.bin"), { force: true }); // the sign-in token of versions before 1.3
@@ -72,6 +91,7 @@ function createBackend(cs) {
     return {
         store,
         version,
+        appName,
         children: (id) => isLocal(id) ? local.children(id) : drive.children(id),
         metadata: (id) => isLocal(id) ? local.metadata(id) : drive.metadata(id),
 
@@ -85,7 +105,7 @@ function createBackend(cs) {
 
         pickFolder() {
             const result = window.cep.fs.showOpenDialogEx(false, true, "Add folder", "");
-            if (result.err) throw new Error("Windows could not open the folder window");
+            if (result.err) throw new Error("The folder window did not open");
             if (!result.data.length) return null;
             const id = path.resolve(result.data[0]);
             return { id, name: path.basename(id) || id };
@@ -131,10 +151,10 @@ function createBackend(cs) {
             const files = openedFiles();
             return { count: files.length, bytes: files.reduce((sum, file) => sum + fs.statSync(file).size, 0) };
         },
-        // Deletes the opened files, but never one that Photoshop has open now.
+        // Deletes the opened files, but never one that is open now.
         async deleteOpened() {
             const [word, ...paths] = await host("dsOpenPaths");
-            if (word !== "ok") throw new Error("Photoshop did not answer. No file was deleted.");
+            if (word !== "ok") throw new Error(`${appName} did not answer. No file was deleted.`);
             const busy = new Set(paths.filter(Boolean).map((p) => path.resolve(p).toLowerCase()));
             const result = { deleted: 0, kept: 0, failed: 0 };
             for (const file of openedFiles()) {
@@ -178,4 +198,4 @@ function createBackend(cs) {
     };
 }
 
-module.exports = { createBackend, sweepTemp };
+module.exports = { createBackend, sweepTemp, dataRoot };

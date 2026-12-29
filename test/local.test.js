@@ -3,7 +3,7 @@ const assert = require("node:assert");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { createLocal } = require("../com.driveshop.cep/js/local");
+const { createLocal } = require("../com.dropit.cep/js/local");
 
 function setup() {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), "ds-local-"));

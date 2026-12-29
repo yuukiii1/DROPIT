@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: blob: data:; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>DriveShop</title>
+    <title>DROP!T</title>
     <link rel="stylesheet" href="css/panel.css">
 </head>
 <body>
     <div class="places" id="places" hidden>
-        <svg class="mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1h6a7 7 0 0 1 0 14H2v-2h6A5 5 0 0 0 8 3H2z"/><path d="M2 5h6v6H2z"/></svg>
+        <svg class="mark" viewBox="40 48 180 160" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M52 60H78C115 60 138 88 138 128S115 196 78 196H52Z M86 92V164C98 162 104 148 104 128S98 94 86 92Z M152 60H204L193 146H163Z"/><circle cx="178" cy="178" r="19"/></svg>
         <div class="placescroll" id="placeList" role="group" aria-label="Folders"></div>
     </div>
 
@@ -20,7 +20,7 @@
     </div>
 
     <main id="start" class="screen center" hidden>
-        <div class="brand"><svg class="mark" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 1h6a7 7 0 0 1 0 14H2v-2h6A5 5 0 0 0 8 3H2z"/><path d="M2 5h6v6H2z"/></svg><span>DriveShop</span></div>
+        <div class="brand"><svg class="mark" viewBox="0 0 256 256" aria-hidden="true"><rect width="256" height="256" rx="54" fill="#1473e6"/><g fill="#fff"><path fill-rule="evenodd" d="M52 60H78C115 60 138 88 138 128S115 196 78 196H52Z M86 92V164C98 162 104 148 104 128S98 94 86 92Z M152 60H204L193 146H163Z"/><circle cx="178" cy="178" r="19"/></g></svg><span>DROP!T</span></div>
         <h1>Your folders, beside your canvas.</h1>
         <button id="startAdd" class="btn primary bigadd" aria-label="Add folder" title="Add folder"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button>
         <p class="muted">Add a folder to start.</p>
@@ -75,7 +75,7 @@
             <option value="dark">Dark</option>
         </select>
         <h3>Opened files</h3>
-        <p class="muted">Drive files that DriveShop opened as new documents.</p>
+        <p class="muted">Drive files that DROP!T opened as new documents.</p>
         <div class="line"><span id="openedInfo" class="muted"></span><button id="openedDelete" class="btn">Delete opened files</button></div>
         <h3>Version</h3>
         <div class="line"><span id="version" class="muted"></span><button id="versionGet" class="btn" hidden>Get update</button></div>
@@ -95,7 +95,7 @@
             </button>
             <button id="addLocal" class="choice">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h18v12H3zM9 20h6M12 16v4"/></svg>
-                <span><b>Local folder</b><span class="muted">Choose a folder on this PC</span></span>
+                <span><b>Local folder</b><span class="muted">Choose a folder on this computer</span></span>
             </button>
         </div>
         <form id="linkForm" novalidate hidden>
