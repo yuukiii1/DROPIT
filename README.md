@@ -29,8 +29,7 @@
 
 ## Install
 
-Get the installer from the latest successful run of [**Build installers**](https://github.com/yuukiii1/DROPIT/actions/workflows/installers.yml) (you need a GitHub sign-in): `DROPIT-Setup.exe` for Windows, `DROPIT-macOS.pkg` for Mac.
-
+Get the installer from the latest Releases.
 **Windows**
 
 1. Close Photoshop and Illustrator.
