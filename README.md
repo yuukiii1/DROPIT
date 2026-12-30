@@ -30,6 +30,7 @@
 ## Install
 
 Get the installer from the latest Releases.
+
 **Windows**
 
 1. Close Photoshop and Illustrator.
